@@ -1,5 +1,5 @@
 // Zmienne systemowe
-const SERVER_URL = 'https://publisher-api.duckdns.org'; // Pamiętaj o zmianie na IP na czas testów z iPada
+const SERVER_URL = 'https://publisher-api.duckdns.org/dev'; // Pamiętaj o zmianie na IP na czas testów z iPada
 let allReels = []; 
 
 // Elementy nawigacji
