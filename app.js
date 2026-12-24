@@ -10,6 +10,10 @@ const goToCalendarBtn = document.getElementById('goToCalendarBtn');
 
 // Elementy formularza
 const fileInput = document.getElementById('videoFile');
+const thumbnailInput = document.getElementById('thumbnailFile');
+const thumbnailPreviewContainer = document.getElementById('thumbnailPreviewContainer');
+const thumbnailPreview = document.getElementById('thumbnailPreview');
+const clearThumbnailBtn = document.getElementById('clearThumbnailBtn');
 const submitBtn = document.getElementById('submitBtn');
 const form = document.getElementById('uploadForm');
 const publishNowCb = document.getElementById('publishNow');
@@ -52,6 +56,24 @@ fileInput.addEventListener('change', () => {
     submitBtn.disabled = !fileInput.value;
 });
 
+// Podgląd miniaturki
+thumbnailInput.addEventListener('change', () => {
+    const thumbFile = thumbnailInput.files[0];
+    if (thumbFile) {
+        thumbnailPreview.src = URL.createObjectURL(thumbFile);
+        thumbnailPreviewContainer.style.display = 'block';
+    } else {
+        thumbnailPreviewContainer.style.display = 'none';
+        thumbnailPreview.src = '';
+    }
+});
+
+clearThumbnailBtn.addEventListener('click', () => {
+    thumbnailInput.value = '';
+    thumbnailPreviewContainer.style.display = 'none';
+    thumbnailPreview.src = '';
+});
+
 // WYSYŁKA FORMULARZA
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -74,6 +96,10 @@ form.addEventListener('submit', async (e) => {
 
     const formData = new FormData();
     formData.append('video', file);
+    const thumbFile = thumbnailInput.files[0];
+    if (thumbFile) {
+        formData.append('thumbnail', thumbFile);
+    }
     formData.append('description', desc);
     formData.append('schedule_date', date);
     formData.append('platforms', JSON.stringify(selectedPlatforms));
@@ -82,6 +108,8 @@ form.addEventListener('submit', async (e) => {
         const response = await fetch(`${SERVER_URL}/upload`, { method: 'POST', body: formData });
         if (response.ok) {
             form.reset();
+            thumbnailPreviewContainer.style.display = 'none';
+            thumbnailPreview.src = '';
             submitBtn.disabled = true;
             submitBtn.innerText = "Zaplanuj";
             

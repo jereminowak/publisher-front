@@ -40,6 +40,11 @@
         input[type="file"], input[type="datetime-local"], textarea, button.submit-btn { width: 100%; margin-top: 10px; margin-bottom: 20px; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; }
         button.submit-btn { background: #007aff; color: white; border: none; font-weight: bold; cursor: pointer; }
         button.submit-btn:disabled { background: #a1c9f7; }
+
+        /* Podgląd miniaturki */
+        .thumb-preview-container { display: none; margin-top: -10px; margin-bottom: 20px; }
+        .thumb-preview-container img { max-width: 160px; max-height: 220px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 8px; border: 1px solid #ccc; }
+        .clear-thumb-btn { background: #ff3b30; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; }
         
         .platforms { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; margin-top: 10px; }
         .platforms label { background: #eee; padding: 10px 15px; border-radius: 20px; font-size: 14px; display: flex; align-items: center; gap: 5px; }
@@ -71,6 +76,13 @@
             <form id="uploadForm">
                 <label>Wybierz wideo z galerii:</label>
                 <input type="file" id="videoFile" accept="video/*" required>
+
+                <label for="thumbnailFile">Miniaturka (opcjonalnie, najlepiej JPG):</label>
+                <input type="file" id="thumbnailFile" accept="image/jpeg,image/png">
+                <div id="thumbnailPreviewContainer" class="thumb-preview-container">
+                    <img id="thumbnailPreview" src="" alt="Podgląd miniaturki">
+                    <button type="button" id="clearThumbnailBtn" class="clear-thumb-btn">Usuń miniaturkę</button>
+                </div>
 
                 <label>Opis i hashtagi:</label>
                 <textarea id="description" rows="3"></textarea>
