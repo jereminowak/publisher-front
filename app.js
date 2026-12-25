@@ -1,12 +1,43 @@
 // Zmienne systemowe
 const SERVER_URL = 'https://publisher-api.duckdns.org/dev'; // Pamiętaj o zmianie na IP na czas testów z iPada
 let allReels = []; 
+let viewYear = new Date().getFullYear();
+let viewMonth = new Date().getMonth(); // 0-11
 
 // Elementy nawigacji
 const calendarView = document.getElementById('calendarView');
 const formView = document.getElementById('formView');
 const goToFormBtn = document.getElementById('goToFormBtn');
 const goToCalendarBtn = document.getElementById('goToCalendarBtn');
+
+const prevMonthBtn = document.getElementById('prevMonthBtn');
+const nextMonthBtn = document.getElementById('nextMonthBtn');
+const todayBtn = document.getElementById('todayBtn');
+
+prevMonthBtn.addEventListener('click', () => {
+    viewMonth--;
+    if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+    }
+    renderCalendarGrid();
+});
+
+nextMonthBtn.addEventListener('click', () => {
+    viewMonth++;
+    if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+    }
+    renderCalendarGrid();
+});
+
+todayBtn.addEventListener('click', () => {
+    const teraz = new Date();
+    viewYear = teraz.getFullYear();
+    viewMonth = teraz.getMonth();
+    renderCalendarGrid();
+});
 
 // Elementy formularza
 const fileInput = document.getElementById('videoFile');
@@ -243,8 +274,10 @@ function renderCalendarGrid() {
     daysGrid.innerHTML = '';
 
     const dzisiaj = new Date();
-    const rok = dzisiaj.getFullYear();
-    const miesiac = dzisiaj.getMonth(); 
+    const rok = viewYear;
+    const miesiac = viewMonth;
+
+    todayBtn.disabled = (rok === dzisiaj.getFullYear() && miesiac === dzisiaj.getMonth());
     
     const nazwyMiesiecy = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
     monthYearLabel.innerText = `${nazwyMiesiecy[miesiac]} ${rok}`;
@@ -263,7 +296,11 @@ function renderCalendarGrid() {
         const dayCell = document.createElement('div');
         dayCell.className = 'day-cell';
         
-        if (dzien === dzisiaj.getDate()) {
+        if (
+            dzien === dzisiaj.getDate() &&
+            miesiac === dzisiaj.getMonth() &&
+            rok === dzisiaj.getFullYear()
+        ) {
             dayCell.classList.add('today');
         }
 

@@ -13,8 +13,12 @@
         .view.active { display: block; }
         
         /* Kalendarz Miesięczny */
-        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .calendar-header h2 { margin: 0; font-size: 24px; }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .calendar-header h2 { margin: 0; font-size: 22px; min-width: 175px; text-align: center; }
+        .month-nav { display: flex; align-items: center; gap: 8px; }
+        .nav-arrow-btn { background: white; color: #007aff; border: 1px solid #d1d1d6; width: 36px; height: 36px; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+        .today-btn { background: #e5e5ea; color: #1c1c1e; border: none; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .today-btn:disabled { opacity: 0.45; cursor: default; }
         .add-btn { background: #007aff; color: white; border: none; padding: 10px 20px; border-radius: 20px; font-weight: bold; font-size: 16px; cursor: pointer; }
         
         .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: bold; color: #8e8e93; margin-bottom: 10px; font-size: 14px; }
@@ -70,7 +74,12 @@
     <!-- WIDOK 1: Główny Kalendarz -->
     <div id="calendarView" class="view active">
         <div class="calendar-header">
-            <h2 id="monthYearLabel">Miesiąc Rok</h2>
+            <div class="month-nav">
+                <button type="button" class="nav-arrow-btn" id="prevMonthBtn" aria-label="Poprzedni miesiąc">←</button>
+                <h2 id="monthYearLabel">Miesiąc Rok</h2>
+                <button type="button" class="nav-arrow-btn" id="nextMonthBtn" aria-label="Następny miesiąc">→</button>
+                <button type="button" class="today-btn" id="todayBtn">Dziś</button>
+            </div>
             <button class="add-btn" id="goToFormBtn">+ Zaplanuj rolkę</button>
         </div>
         
