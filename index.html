@@ -67,6 +67,13 @@
         .modal-btn.save:disabled { background: #a1c9f7; cursor: default; }
         .modal-btn.cancel { background: #e5e5ea; color: #1c1c1e; }
         .modal-btn.delete { background: transparent; color: #ff3b30; margin-top: 4px; }
+
+        /* Nagłówek dnia z przyciskiem czyszczenia */
+        .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .day-header .day-number { margin-bottom: 0; margin-left: auto; }
+        .clear-day-btn { background: transparent; border: none; color: #ff3b30; font-size: 14px; font-weight: bold; line-height: 1; padding: 2px 5px; border-radius: 4px; cursor: pointer; opacity: 0.7; }
+        .clear-day-btn:hover, .clear-day-btn:active { opacity: 1; background: #ffebee; }
+        .clear-day-btn:disabled { opacity: 0.35; cursor: default; }
     </style>
 </head>
 <body>

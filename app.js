@@ -267,6 +267,39 @@ async function fetchCalendarData() {
     }
 }
 
+async function deleteAllReelsForDay(dateStr, reels, btn) {
+    if (!reels.length) return;
+
+    const pendingCount = reels.filter(r => r.status !== 'published').length;
+    const publishedCount = reels.filter(r => r.status === 'published').length;
+
+    const details = [];
+    if (pendingCount > 0) details.push(`• Zaplanowane: ${pendingCount}`);
+    if (publishedCount > 0) details.push(`• Opublikowane (z historii): ${publishedCount}`);
+
+    const msg = `Czy na pewno chcesz usunąć wszystkie wpisy z dnia ${dateStr}?\n\n${details.join('\n')}`;
+    if (!confirm(msg)) return;
+
+    btn.disabled = true;
+    btn.innerText = '…';
+
+    let failed = 0;
+    for (const reel of reels) {
+        try {
+            const response = await fetch(`${SERVER_URL}/delete/${reel.id}`, { method: 'DELETE' });
+            if (!response.ok) failed++;
+        } catch (error) {
+            failed++;
+        }
+    }
+
+    if (failed > 0) {
+        alert(`Nie udało się usunąć ${failed} z ${reels.length} wpisów.`);
+    }
+
+    await fetchCalendarData();
+}
+
 // RYSOWANIE SIATKI MIESIĄCA I ROLEK
 function renderCalendarGrid() {
     const daysGrid = document.getElementById('daysGrid');
@@ -304,16 +337,32 @@ function renderCalendarGrid() {
             dayCell.classList.add('today');
         }
 
-        const dateLabel = document.createElement('div');
-        dateLabel.className = 'day-number';
-        dateLabel.innerText = dzien;
-        dayCell.appendChild(dateLabel);
-
         const dzienString = dzien.toString().padStart(2, '0');
         const miesiacString = (miesiac + 1).toString().padStart(2, '0');
         const prefixDaty = `${rok}-${miesiacString}-${dzienString}`;
 
         const rolkiNaTenDzien = allReels.filter(reel => reel.date.startsWith(prefixDaty));
+
+        const dayHeader = document.createElement('div');
+        dayHeader.className = 'day-header';
+
+        if (rolkiNaTenDzien.length > 0) {
+            const clearDayBtn = document.createElement('button');
+            clearDayBtn.type = 'button';
+            clearDayBtn.className = 'clear-day-btn';
+            clearDayBtn.title = `Usuń wszystkie rolki z ${prefixDaty}`;
+            clearDayBtn.setAttribute('aria-label', `Usuń wszystkie rolki z ${prefixDaty}`);
+            clearDayBtn.innerText = '×';
+            clearDayBtn.addEventListener('click', () => deleteAllReelsForDay(prefixDaty, rolkiNaTenDzien, clearDayBtn));
+            dayHeader.appendChild(clearDayBtn);
+        }
+
+        const dateLabel = document.createElement('div');
+        dateLabel.className = 'day-number';
+        dateLabel.innerText = dzien;
+        dayHeader.appendChild(dateLabel);
+
+        dayCell.appendChild(dayHeader);
 
         rolkiNaTenDzien.forEach(reel => {
             const godzina = reel.date.split('T')[1] || "";
