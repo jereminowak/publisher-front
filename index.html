@@ -48,6 +48,21 @@
         
         .platforms { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; margin-top: 10px; }
         .platforms label { background: #eee; padding: 10px 15px; border-radius: 20px; font-size: 14px; display: flex; align-items: center; gap: 5px; }
+
+        /* Modal edycji opisu */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 1000; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: white; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; border-radius: 14px; padding: 20px; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .modal-content h3 { margin: 0 0 6px 0; font-size: 20px; }
+        .modal-meta { font-size: 13px; color: #666; margin-bottom: 12px; }
+        .modal-content textarea { width: 100%; margin: 8px 0 6px 0; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; font-family: inherit; resize: vertical; }
+        .modal-hint { font-size: 12px; color: #8e8e93; margin-bottom: 16px; }
+        .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+        .modal-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .modal-btn.save { background: #007aff; color: white; }
+        .modal-btn.save:disabled { background: #a1c9f7; cursor: default; }
+        .modal-btn.cancel { background: #e5e5ea; color: #1c1c1e; }
+        .modal-btn.delete { background: transparent; color: #ff3b30; margin-top: 4px; }
     </style>
 </head>
 <body>
@@ -107,6 +122,21 @@
 
                 <button type="submit" id="submitBtn" class="submit-btn" disabled>Zaplanuj</button>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal edycji / podglądu rolki -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 id="editModalTitle">Edytuj opis</h3>
+            <div id="editModalMeta" class="modal-meta"></div>
+            <textarea id="editDescription" rows="6" placeholder="Wpisz opis i hashtagi..."></textarea>
+            <div id="editCharHint" class="modal-hint"></div>
+            <div class="modal-actions">
+                <button type="button" id="saveEditBtn" class="modal-btn save">Zapisz opis</button>
+                <button type="button" id="cancelEditBtn" class="modal-btn cancel">Anuluj</button>
+                <button type="button" id="deleteFromModalBtn" class="modal-btn delete">Usuń rolkę</button>
+            </div>
         </div>
     </div>
 
