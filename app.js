@@ -20,6 +20,105 @@ const publishNowCb = document.getElementById('publishNow');
 const dateContainer = document.getElementById('datePickerContainer');
 const scheduleDateInput = document.getElementById('scheduleDate');
 
+// Elementy modala edycji
+const editModal = document.getElementById('editModal');
+const editModalTitle = document.getElementById('editModalTitle');
+const editModalMeta = document.getElementById('editModalMeta');
+const editDescriptionInput = document.getElementById('editDescription');
+const editCharHint = document.getElementById('editCharHint');
+const saveEditBtn = document.getElementById('saveEditBtn');
+const cancelEditBtn = document.getElementById('cancelEditBtn');
+const deleteFromModalBtn = document.getElementById('deleteFromModalBtn');
+let editingReel = null;
+
+function updateCharHint() {
+    const len = editDescriptionInput.value.length;
+    editCharHint.innerText = `${len} znaków (YouTube użyje pierwszych 100 jako tytułu)`;
+}
+
+function openEditModal(reel) {
+    editingReel = reel;
+    const isPublished = reel.status === 'published';
+    const platformsLabel = reel.platforms.map(p => p.toUpperCase()).join(', ');
+    const dateLabel = reel.date ? reel.date.replace('T', ' ') : '';
+
+    editModalTitle.innerText = isPublished ? 'Szczegóły rolki' : 'Edytuj opis';
+    editModalMeta.innerText = `${platformsLabel} • ${dateLabel}${isPublished ? ' • Opublikowana' : ''}`;
+    editDescriptionInput.value = reel.description || '';
+    editDescriptionInput.disabled = isPublished;
+    updateCharHint();
+
+    saveEditBtn.style.display = isPublished ? 'none' : 'block';
+    saveEditBtn.disabled = false;
+    saveEditBtn.innerText = 'Zapisz opis';
+    deleteFromModalBtn.innerText = isPublished ? 'Usuń wpis z historii' : 'Anuluj publikację i usuń wideo';
+
+    editModal.classList.add('active');
+}
+
+function closeEditModal() {
+    editModal.classList.remove('active');
+    editingReel = null;
+}
+
+editDescriptionInput.addEventListener('input', updateCharHint);
+cancelEditBtn.addEventListener('click', closeEditModal);
+editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) closeEditModal();
+});
+
+saveEditBtn.addEventListener('click', async () => {
+    if (!editingReel) return;
+
+    saveEditBtn.disabled = true;
+    saveEditBtn.innerText = 'Zapisywanie...';
+
+    try {
+        const response = await fetch(`${SERVER_URL}/update/${editingReel.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ description: editDescriptionInput.value })
+        });
+
+        if (response.ok) {
+            closeEditModal();
+            await fetchCalendarData();
+        } else {
+            const err = await response.json().catch(() => ({}));
+            alert(err.detail || 'Nie udało się zapisać opisu.');
+            saveEditBtn.disabled = false;
+            saveEditBtn.innerText = 'Zapisz opis';
+        }
+    } catch (error) {
+        alert('Brak połączenia z serwerem.');
+        saveEditBtn.disabled = false;
+        saveEditBtn.innerText = 'Zapisz opis';
+    }
+});
+
+deleteFromModalBtn.addEventListener('click', async () => {
+    if (!editingReel) return;
+
+    const isPublished = editingReel.status === 'published';
+    const msg = isPublished
+        ? 'Ta rolka została już opublikowana. Czy na pewno chcesz usunąć ten wpis z historii?'
+        : 'Czy na pewno chcesz anulować publikację i usunąć wideo z serwera?';
+
+    if (!confirm(msg)) return;
+
+    try {
+        const response = await fetch(`${SERVER_URL}/delete/${editingReel.id}`, { method: 'DELETE' });
+        if (response.ok) {
+            closeEditModal();
+            await fetchCalendarData();
+        } else {
+            alert('Wystąpił błąd po stronie serwera.');
+        }
+    } catch (error) {
+        alert('Brak połączenia z serwerem.');
+    }
+});
+
 // Inicjalizacja przy starcie
 document.addEventListener('DOMContentLoaded', fetchCalendarData);
 
@@ -203,25 +302,8 @@ function renderCalendarGrid() {
                 }
 
                 // Obsługa kliknięcia (usuwanie)
-                divRolki.addEventListener('click', async () => {
-                    if (reel.status === 'published') {
-                        const potwierdzenie = confirm(`Ta rolka została już opublikowana. Czy na pewno chcesz usunąć ten wpis z historii?`);
-                        if (!potwierdzenie) return;
-                    } else {
-                        const potwierdzenie = confirm(`Czy na pewno chcesz anulować publikację "${krotkiOpis}" i usunąć wideo z serwera?`);
-                        if (!potwierdzenie) return;
-                    }
-                    
-                    try {
-                        const response = await fetch(`${SERVER_URL}/delete/${reel.id}`, { method: 'DELETE' });
-                        if (response.ok) {
-                            fetchCalendarData();
-                        } else {
-                            alert("Wystąpił błąd po stronie serwera.");
-                        }
-                    } catch (error) {
-                        alert("Brak połączenia z serwerem.");
-                    }
+                divRolki.addEventListener('click', () => {
+                    openEditModal(reel);
                 });
                 
                 dayCell.appendChild(divRolki);
