@@ -1,5 +1,7 @@
 // Zmienne systemowe
-const SERVER_URL = 'https://publisher-api.duckdns.org/dev'; // Pamiętaj o zmianie na IP na czas testów z iPada
+const SERVER_URL = window.location.hostname === 'publisher-front-roan.vercel.app'
+    ? 'https://publisher-api.duckdns.org'
+    : 'https://publisher-api.duckdns.org/dev'; // Pamiętaj o zmianie na IP na czas testów z iPada
 let allReels = []; 
 let viewYear = new Date().getFullYear();
 let viewMonth = new Date().getMonth(); // 0-11
